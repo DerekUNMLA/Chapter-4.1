@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧠 Enzyme Lab Interactive Challenge</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #f0fdf4;
+      padding: 20px;
+      color: #1e293b;
+    }
+
+    h1 {
+      text-align: center;
+      color: #047857;
+    }
+
+    .lab-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 0.3rem;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .output {
+      margin-top: 10px;
+      font-size: 1.1rem;
+    }
+
+    .bar-graph {
+      height: 200px;
+      background: #e0f2fe;
+      position: relative;
+      border: 1px solid #0284c7;
+    }
+
+    .bar {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: #0ea5e9;
+      transition: height 0.3s ease;
+      text-align: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    select {
+      padding: 8px;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+
+    .reflection {
+      background: #fef3c7;
+      padding: 1rem;
+      border: 1px solid #facc15;
+      border-radius: 5px;
+    }
+
+    .reflection textarea {
+      width: 100%;
+      height: 80px;
+      margin-top: 5px;
+    }
+
+    @media (max-width: 768px) {
+      .sliders {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 Enzyme Lab: Interactive Challenge</h1>
+
+  <div class="lab-container">
+    <div>
+      <h2>🔬 Adjust the Lab Conditions</h2>
+      <div class="sliders">
+        <div class="slider-group">
+          <label for="ph">pH Level: <span id="ph-value">7</span></label>
+          <input type="range" min="1" max="14" value="7" id="ph">
+        </div>
+        <div class="slider-group">
+          <label for="temp">Temperature (°C): <span id="temp-value">37</span></label>
+          <input type="range" min="0" max="100" value="37" id="temp">
+        </div>
+        <div class="slider-group">
+          <label for="substrate">Substrate Concentration (%): <span id="substrate-value">50</span></label>
+          <input type="range" min="0" max="100" value="50" id="substrate">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>📊 Enzyme Activity</h2>
+      <div class="bar-graph">
+        <div class="bar" id="activity-bar" style="height: 0%">0%</div>
+      </div>
+      <div class="output" id="activity-desc">Adjust sliders to simulate activity...</div>
+    </div>
+
+    <div>
+      <h2>🕵️ Mystery Scenario</h2>
+      <label for="scenario">Choose a case:</label>
+      <select id="scenario">
+        <option value="">-- Select a scenario --</option>
+        <option value="jello">🍍 Spoiled Jell-O (Pineapple Enzyme)</option>
+        <option value="lactose">🥛 Lactose Intolerance</option>
+        <option value="fever">🌡️ High Fever</option>
+      </select>
+      <div class="output" id="scenario-info"></div>
+    </div>
+
+    <div class="reflection">
+      <h3>💭 Reflection Questions</h3>
+      <p>1. What conditions led to the highest enzyme activity?</p>
+      <textarea placeholder="Type your response here..."></textarea>
+
+      <p>2. What happened during the mystery scenario?</p>
+      <textarea placeholder="Type your response here..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    const phSlider = document.getElementById('ph');
+    const tempSlider = document.getElementById('temp');
+    const substrateSlider = document.getElementById('substrate');
+
+    const phValue = document.getElementById('ph-value');
+    const tempValue = document.getElementById('temp-value');
+    const substrateValue = document.getElementById('substrate-value');
+
+    const activityBar = document.getElementById('activity-bar');
+    const activityDesc = document.getElementById('activity-desc');
+
+    const scenarioSelect = document.getElementById('scenario');
+    const scenarioInfo = document.getElementById('scenario-info');
+
+    function calculateActivity(pH, temp, substrate) {
+      // Optimal pH = 7, optimal temp = 37, ideal substrate = 80+
+      let phScore = Math.max(0, 100 - Math.abs(pH - 7) * 15);
+      let tempScore = Math.max(0, 100 - Math.abs(temp - 37) * 2.5);
+      let substrateScore = substrate;
+
+      let overall = (phScore * 0.3) + (tempScore * 0.4) + (substrateScore * 0.3);
+      return Math.round(overall);
+    }
+
+    function update() {
+      const pH = parseInt(phSlider.value);
+      const temp = parseInt(tempSlider.value);
+      const substrate = parseInt(substrateSlider.value);
+
+      phValue.textContent = pH;
+      tempValue.textContent = temp;
+      substrateValue.textContent = substrate;
+
+      const activity = calculateActivity(pH, temp, substrate);
+
+      activityBar.style.height = activity + '%';
+      activityBar.textContent = activity + '%';
+
+      if (activity > 80) {
+        activityDesc.textContent = "🔥 Very high enzyme activity!";
+      } else if (activity > 50) {
+        activityDesc.textContent = "✅ Moderate enzyme activity.";
+      } else if (activity > 20) {
+        activityDesc.textContent = "⚠️ Low enzyme activity.";
+      } else {
+        activityDesc.textContent = "❌ Enzyme nearly inactive.";
+      }
+    }
+
+    function updateScenario() {
+      const value = scenarioSelect.value;
+      let text = "";
+
+      if (value === "jello") {
+        phSlider.value = 4;
+        tempSlider.value = 25;
+        substrateSlider.value = 60;
+        text = "🍍 Raw pineapple contains bromelain, an enzyme that breaks down protein. This prevents gelatin from solidifying.";
+      } else if (value === "lactose") {
+        phSlider.value = 6;
+        tempSlider.value = 37;
+        substrateSlider.value = 40;
+        text = "🥛 Lactase is missing or deficient, so lactose (milk sugar) isn't broken down, causing digestive symptoms.";
+      } else if (value === "fever") {
+        phSlider.value = 7;
+        tempSlider.value = 102;
+        substrateSlider.value = 50;
+        text = "🌡️ High fever denatures enzymes, reducing their ability to function properly.";
+      }
+
+      update();
+      scenarioInfo.textContent = text;
+    }
+
+    phSlider.addEventListener('input', update);
+    tempSlider.addEventListener('input', update);
+    substrateSlider.addEventListener('input', update);
+    scenarioSelect.addEventListener('change', updateScenario);
+
+    update();
+  </script>
+
+
+</body></html>
